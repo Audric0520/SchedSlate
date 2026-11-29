@@ -262,6 +262,16 @@
         }).join('');
     }
 
+    /** Theme previews show one stripe per declared accent band. */
+    function previewBands(theme) {
+        var count = (theme && theme.bands) || 3;
+        var bands = '';
+        for (var i = 0; i < count; i += 1) {
+            bands += '<i></i>';
+        }
+        return bands;
+    }
+
     function taskModalMarkup(draft, editing) {
         var dayPills = U.dayOrder(1).map(function (day) {
             return '<button type="button" class="day-pill" data-day="' + day + '" aria-pressed="' +
@@ -273,13 +283,13 @@
             return '<button type="button" class="theme-choice" data-theme="' + theme.id + '" aria-pressed="' +
                 (draft.theme === theme.id ? 'true' : 'false') + '" aria-label="' + U.esc(theme.name) + '">' +
                 '<span class="theme-preview" aria-hidden="true">' +
-                '<span class="accent-bar"><i></i><i></i><i></i></span>' +
+                '<span class="accent-bar">' + previewBands(theme) + '</span>' +
                 '<span class="theme-preview-title"></span>' +
                 '<span class="theme-preview-meta"></span>' +
                 '</span>' +
                 '<span class="theme-choice-foot">' +
                 '<span class="theme-choice-name">' + U.esc(theme.name) + '</span>' +
-                '<span class="theme-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
+                '<span class="theme-dots" aria-hidden="true">' + previewBands(theme) + '</span>' +
                 '</span>' +
                 '<span class="theme-check" aria-hidden="true">' + iconSvg('check') + '</span>' +
                 '</button>';

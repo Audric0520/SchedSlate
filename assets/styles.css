@@ -873,18 +873,19 @@ svg.icon {
     --t-ring: #fbbf24;
 }
 
-/* TaJaDor combo: phoenix garnet surface, scarlet flame, metallic gold */
+/* TaJaDor Eternity: royal garnet armour, four-hue phoenix plume, gold trim */
 [data-theme="kamen-rider-ooo-tajador"] {
-    --t-surface: #240b12;
-    --t-surface-hover: #2f0f18;
-    --t-border: #f59e0b;
-    --t-accent-1: #dc2626;
-    --t-accent-2: #fbbf24;
-    --t-accent-3: #f43f5e;
-    --t-title: #fcd34d;
+    --t-surface: #1e0b18;
+    --t-surface-hover: #260f1f;
+    --t-border: #eab308;
+    --t-accent-1: #f43f5e;
+    --t-accent-2: #facc15;
+    --t-accent-3: #10b981;
+    --t-accent-4: #38bdf8;
+    --t-title: #fef08a;
     --t-text: #fff1f2;
-    --t-meta: #fdba74;
-    --t-ring: #f43f5e;
+    --t-meta: #6ee7b7;
+    --t-ring: #facc15;
 }
 
 /* shared tri-colour accent bar (cards + theme previews) */
@@ -913,6 +914,9 @@ svg.icon {
     background: var(--t-accent-3, var(--muted));
 }
 
+.accent-bar i:nth-child(4) {
+    background: var(--t-accent-4, var(--muted));
+}
 /* ------------------------------------------------------------------ task */
 .task {
     position: absolute;
@@ -1354,6 +1358,10 @@ body.no-scroll {
 
 .theme-dots i:nth-child(3) {
     background: var(--t-accent-3, var(--muted));
+}
+
+.theme-dots i:nth-child(4) {
+    background: var(--t-accent-4, var(--muted));
 }
 
 .theme-check {
