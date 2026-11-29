@@ -9,7 +9,9 @@
         { id: 'wednesday', name: 'Wednesday' },
         { id: 'gengar', name: 'Gengar' },
         { id: 'mobile-legends', name: 'Mobile Legends' },
-        { id: 'call-of-duty-mobile', name: 'Call of Duty Mobile' }
+        { id: 'call-of-duty-mobile', name: 'Call of Duty Mobile' },
+        { id: 'kamen-rider-w', name: 'Kamen Rider W' },
+        { id: 'one-piece', name: 'One Piece' }
     ];
 
     var DEFAULT_THEME = 'mobile-legends';
