@@ -845,6 +845,34 @@ svg.icon {
     --t-ring: #fb923c;
 }
 
+/* CycloneJoker split: obsidian charcoal, emerald accent, violet Joker trim */
+[data-theme="kamen-rider-w"] {
+    --t-surface: #0d1b17;
+    --t-surface-hover: #12241e;
+    --t-border: #334155;
+    --t-accent-1: #10b981;
+    --t-accent-2: #7c3aed;
+    --t-accent-3: #4ade80;
+    --t-title: #6ee7b7;
+    --t-text: #f8fafc;
+    --t-meta: #c4b5fd;
+    --t-ring: #4ade80;
+}
+
+/* Grand Line: deep ocean navy, Straw Hat crimson, treasure gold */
+[data-theme="one-piece"] {
+    --t-surface: #0f1d33;
+    --t-surface-hover: #14263f;
+    --t-border: #fbbf24;
+    --t-accent-1: #ef4444;
+    --t-accent-2: #fbbf24;
+    --t-accent-3: #ef4444;
+    --t-title: #fde047;
+    --t-text: #f0f9ff;
+    --t-meta: #bfdbfe;
+    --t-ring: #fbbf24;
+}
+
 /* shared tri-colour accent bar (cards + theme previews) */
 .accent-bar {
     position: absolute;
