@@ -1657,41 +1657,16 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .export-head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-    flex-wrap: wrap;
-    padding: 4px 2px 20px;
-}
-
-.export-titles {
-    min-width: 0;
-}
-
-.export-eyebrow {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    color: var(--muted);
+    padding: 2px 2px 20px;
 }
 
 .export-title {
-    margin-top: 7px;
     font-size: 34px;
     font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 1.1;
     color: var(--text);
     overflow-wrap: anywhere;
-}
-
-.export-meta {
-    margin-top: 8px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--muted);
 }
 
 /* the frame that the live .sched-panel draws around the grid */

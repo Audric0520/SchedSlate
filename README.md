@@ -88,8 +88,8 @@ backup from your device. PNG is the only image format; JSON is the only data for
 #### Save as PNG
 
 - Only the schedule is captured. The image is rendered from a dedicated `#export-root` container that
-  holds the schedule header (date line, title, plain-text block/hour summary) and the timetable grid,
-  and nothing else: no top bar, no Add / Settings / Save buttons, no stat pills, no modals, toasts or
+  holds the schedule title above the timetable grid, and nothing else: no date line, no time-range or
+  block/hour summary, no top bar, no Add / Settings / Save buttons, no stat pills, no modals, toasts or
   page margins. A `filter` callback drops anything chrome-related a second time.
 - Capturing happens on an off-screen stage (`position: fixed; left: -9999px`), so the page never
   flickers while the image is built. The stage is removed as soon as the download fires, on success
@@ -98,9 +98,9 @@ backup from your device. PNG is the only image format; JSON is the only data for
   latest end across the visible days, plus one 30-minute slot of breathing room above and below
   (clamped to the day). Rows outside that window are dropped, the body height shrinks, and every card
   and timestamp is re-based so events stay exactly on their real start/end. A completely empty slate
-  exports a daytime **07:00 – 15:00** window instead of all 24 hours. The header prints the window
-  (e.g. *06:30 – 21:00 · 17 blocks · 20.5 h planned*). The live app is untouched — it always keeps the
-  full 00:00 – 23:30 grid.
+  exports a daytime **07:00 – 15:00** window instead of all 24 hours. The time labels inside the grid
+  show the cropped window; nothing about it is printed in the header. The live app is untouched — it
+  always keeps the full 00:00 – 23:30 grid.
 - The cloned grid is unclamped (`height: auto`, `max-height: none`, `overflow: visible`) and its sticky
   headers flattened, so nothing is cut off by the scroll viewport.
 - The canvas is a fixed **1280 px** desktop layout with **32 px** outer padding on a flat `#0F172A`
