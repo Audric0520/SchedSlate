@@ -200,38 +200,16 @@
         return height;
     }
 
-    /** Text-only summary ("17 blocks · 20.5 h planned") — no pill-shaped UI. */
-    function statsLine() {
-        var stats = document.getElementById('board-stats');
-        if (!stats) {
-            return '';
-        }
-        var parts = [];
-        U.each('.stat', stats).forEach(function (stat) {
-            var words = U.each('.stat-value, .stat-label', stat).map(function (node) {
-                return String(node.textContent || '').trim();
-            }).filter(Boolean);
-            var text = words.length ? words.join(' ') : String(stat.textContent || '').trim();
-            if (text) {
-                parts.push(text);
-            }
-        });
-        return parts.join(' · ');
-    }
-
-    function headNode(range) {
-        var eyebrow = document.getElementById('eyebrow');
-        var window = U.formatRange(range.start, range.end, settings().clock);
-        var stats = statsLine();
-        var meta = stats ? window + ' · ' + stats : window;
+    /** The sheet header is the schedule title alone — no date or stats lines. */
+    function headNode() {
         var head = document.createElement('header');
         head.className = 'export-head';
-        head.innerHTML = '' +
-            '<div class="export-titles">' +
-            '<p class="export-eyebrow">' + U.esc(eyebrow ? eyebrow.textContent : '') + '</p>' +
-            '<h1 class="export-title">' + U.esc(scheduleTitle() || I.t('defaultTitle')) + '</h1>' +
-            '<p class="export-meta">' + U.esc(meta) + '</p>' +
-            '</div>';
+
+        var title = document.createElement('h1');
+        title.className = 'export-title';
+        title.textContent = scheduleTitle() || I.t('defaultTitle');
+        head.appendChild(title);
+
         return head;
     }
 
@@ -299,7 +277,7 @@
         var clone = normaliseGrid(grid.cloneNode(true));
         cropToRange(clone, range, ppm);
 
-        root.appendChild(headNode(range));
+        root.appendChild(headNode());
         root.appendChild(clone);
         return root;
     }
