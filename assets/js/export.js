@@ -103,8 +103,10 @@
             return { start: FALLBACK_RANGE.start, end: FALLBACK_RANGE.end, empty: true };
         }
 
-        var start = U.clamp(minStart - BUFFER_MINUTES, 0, DAY_MINUTES);
-        var end = U.clamp(maxEnd + BUFFER_MINUTES, 0, DAY_MINUTES);
+        /* snap outward to the 30-minute rows first, then add the visual buffer,
+           so a 10:50 start never lands mid-row or clips inside the crop */
+        var start = U.clamp(U.floorSlot(minStart) - BUFFER_MINUTES, 0, DAY_MINUTES);
+        var end = U.clamp(U.ceilSlot(maxEnd) + BUFFER_MINUTES, 0, DAY_MINUTES);
         if (end - start < 60) {
             end = U.clamp(start + 60, 0, DAY_MINUTES);
             start = U.clamp(end - 60, 0, DAY_MINUTES);

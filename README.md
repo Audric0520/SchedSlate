@@ -24,10 +24,13 @@ Deploying to GitHub Pages only requires publishing the repository root.
 ## What you can do
 
 ### Weekly time-block grid
-- A full **24-hour timeline in 30-minute slots** (`00:00` → `23:30`), with solid 1px rules for every
-  half hour and a slightly stronger rule on the hour.
-- **Click any empty cell** to create a block at that day and start time, or **drag vertically** to size a
-  block in one gesture; a live ghost shows the exact time range while dragging.
+- A full **24-hour timeline** ruled every 30 minutes (`00:00` → `23:30`), with solid 1px lines for each
+  half hour and a slightly stronger line on the hour.
+- Events are **not** restricted to those rules: any start and end minute is allowed (10:50, 14:20,
+  23:58), and a card is placed proportionally — a 10:50 block begins two thirds of the way down the
+  10:30 row and ends on its exact minute mark.
+- **Click any empty cell** to create a block at that day and the cell's start time, or **drag
+  vertically** to size a block in one gesture; a live ghost shows the exact time range while dragging.
 - Blocks span as many consecutive slots as their duration requires and lay **side by side** when
   schedules overlap.
 - A recurring block can use **different hours on each weekday** while staying one event.
@@ -43,8 +46,8 @@ Open the modal from either entry point — a grid cell or the **Add** button in 
 | --- | --- |
 | Title | Required, used for the card and the accessible label |
 | Repeat on | Multi-select weekday chips (Mon–Sun); one event can cover several days |
-| Times per day | A separate start and end time for every selected day, in 30-minute steps |
-| Quick durations | Apply 30 min / 1 h / 1½ h / 2 h to all selected days at once |
+| Times per day | A separate start and end time for every selected day, on **any minute** (native time fields, `step="60"`) |
+| Quick durations | Apply 30 min / 45 min / 1 h / 1½ h to all selected days at once |
 | Theme inspiration | Four curated dark-mode card themes, previewed before you save |
 | Note | Optional short note, shown on taller cards |
 
@@ -57,8 +60,11 @@ while remaining a single entry in your schedule.
 - A newly selected day is **pre-filled** with the hours of the first selected day (09:00–10:00 when it
   is the only one), so adding days is quick and each one can then be adjusted.
 - Changing one day's start keeps that day's duration and shifts its end; other days are untouched.
-- Days are validated individually: every occurrence needs an end time after its start (the end picker
-  only offers values from start + 30 minutes, and submission re-checks it).
+- Times are minute-precise: type or pick `10:50 – 12:15` and the card lands exactly there. Each row
+  echoes the chosen range in your 12-hour or 24-hour format, whatever the browser's own field shows.
+- Days are validated individually: every occurrence needs an end **at least 5 minutes after its start**
+  and inside the same day (23:10 → 00:00 is a valid midnight end). Invalid ranges are rejected inline
+  and the field snaps back to the last good value.
 - Each occurrence is rendered at its own time and size, but all occurrences share one event id, so
   editing or deleting any card updates the whole recurrence.
 
@@ -105,8 +111,9 @@ backup from your device. PNG is the only image format; JSON is the only data for
   flickers while the image is built. The stage is removed as soon as the download fires, on success
   and on failure alike.
 - The exported timeline is cropped to the hours that actually hold events: the earliest start and the
-  latest end across the visible days, plus one 30-minute slot of breathing room above and below
-  (clamped to the day). Rows outside that window are dropped, the body height shrinks, and every card
+  latest end across the visible days are first rounded **outward to the enclosing 30-minute rows**, then
+  given one 30-minute slot of breathing room above and below (clamped to the day), so a 10:50 card never
+  sits mid-row or gets clipped by the crop. Rows outside that window are dropped, the body height shrinks, and every card
   and timestamp is re-based so events stay exactly on their real start/end. A completely empty slate
   exports a daytime **07:00 – 15:00** window instead of all 24 hours. The time labels inside the grid
   show the cropped window; nothing about it is printed in the header. The live app is untouched — it
@@ -143,8 +150,8 @@ you can re-import or edit by hand:
         "title": "Study Session",
         "note": "Chapter 4 review",
         "day": "monday",
-        "startSlot": 18,
-        "durationSlots": 3,
+        "startMinutes": 650,
+        "endMinutes": 735,
         "theme": "gengar",
         "icon": null
       }
@@ -154,7 +161,9 @@ you can re-import or edit by hand:
 ```
 
 - One entry per weekday occurrence, so a recurring event appears once per day but keeps a shared `id`.
-- Slots are 30-minute units: `startSlot: 18` is 09:00 and `durationSlots: 3` is 90 minutes.
+- Times are **minutes from midnight**: `startMinutes: 650` is 10:50 and `endMinutes: 735` is 12:15, so
+  any minute of the day round-trips exactly. When an event happens to sit on the half-hour grid, the
+  export also mirrors the older `startSlot` / `durationSlots` fields so pre-minute builds can read it.
 - `day` is a lowercase weekday name (`sunday` … `saturday`); `theme` is one of the eight Theme
   Inspirations (`kamen-rider-ooo`, `wednesday`, `gengar`, `mobile-legends`, `call-of-duty-mobile`,
   `kamen-rider-w`, `one-piece`, `kamen-rider-ooo-tajador`). Older backups that spell the evolved form
@@ -172,8 +181,9 @@ file's contents, writing to `localStorage` immediately.
   `schedule` object with an `events` array. For backwards compatibility a bare `{ "events": [...] }`
   payload and the app's own stored shape (`{ "title", "settings", "tasks": [{ "times": … }] }`) are
   accepted too.
-- Every event needs `title`, `day`, `startSlot` and `durationSlots`; unusable entries are skipped, and
-  a file whose events are all unusable is rejected.
+- Every event needs `title`, `day` and a time range — `startMinutes` + `endMinutes`, or the legacy
+  `startSlot` + `durationSlots` (30-minute units), or an internal `start` + `duration`. Unusable entries
+  are skipped, and a file whose events are all unusable is rejected.
 - Optional fields are filled in: an unknown or missing `theme` falls back to the closest Theme
   Inspiration (legacy flat `color` values are mapped too), a missing `note` becomes empty, and `day`
   accepts full names, three-letter names or `0`–`6`.
