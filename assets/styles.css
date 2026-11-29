@@ -873,6 +873,20 @@ svg.icon {
     --t-ring: #fbbf24;
 }
 
+/* TaJaDor combo: phoenix garnet surface, scarlet flame, metallic gold */
+[data-theme="kamen-rider-ooo-tajador"] {
+    --t-surface: #240b12;
+    --t-surface-hover: #2f0f18;
+    --t-border: #f59e0b;
+    --t-accent-1: #dc2626;
+    --t-accent-2: #fbbf24;
+    --t-accent-3: #f43f5e;
+    --t-title: #fcd34d;
+    --t-text: #fff1f2;
+    --t-meta: #fdba74;
+    --t-ring: #f43f5e;
+}
+
 /* shared tri-colour accent bar (cards + theme previews) */
 .accent-bar {
     position: absolute;
