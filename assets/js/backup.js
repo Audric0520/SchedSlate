@@ -53,18 +53,27 @@
         state.tasks.forEach(function (task) {
             S.daysOf(task).forEach(function (day) {
                 var slot = task.times[day];
-                events.push({
+                var startMinutes = Math.round(slot.start);
+                var endMinutes = Math.round(slot.start + slot.duration);
+                var event = {
                     id: task.id,
                     title: task.title,
                     note: task.note || '',
                     day: dayName(day),
-                    startSlot: Math.round(slot.start / SLOT_MINUTES),
-                    durationSlots: Math.round(slot.duration / SLOT_MINUTES),
+                    startMinutes: startMinutes,
+                    endMinutes: endMinutes,
                     theme: S.themeOf(task).id,
                     /* the app has no event icons; the field is kept for schema
                        compatibility and ignored on import */
                     icon: null
-                });
+                };
+                /* older builds only understand whole 30-minute slots, so mirror
+                   the fields when the times happen to land on that grid */
+                if (startMinutes % SLOT_MINUTES === 0 && endMinutes % SLOT_MINUTES === 0) {
+                    event.startSlot = startMinutes / SLOT_MINUTES;
+                    event.durationSlots = (endMinutes - startMinutes) / SLOT_MINUTES;
+                }
+                events.push(event);
             });
         });
 
@@ -120,23 +129,57 @@
         return null;
     }
 
+    /** Minutes from midnight for a start field, whatever vintage it is. */
+    function startOf(raw) {
+        if (raw.startMinutes !== undefined && raw.startMinutes !== null) {
+            return Number(raw.startMinutes);
+        }
+        if (raw.start !== undefined && raw.start !== null) {
+            return Number(raw.start);
+        }
+        if (raw.startSlot !== undefined && raw.startSlot !== null) {
+            return Number(raw.startSlot) * SLOT_MINUTES;
+        }
+        return NaN;
+    }
+
+    /** Minutes from midnight for the end, derived from whichever field is set. */
+    function endOf(raw, start) {
+        if (raw.endMinutes !== undefined && raw.endMinutes !== null) {
+            return Number(raw.endMinutes);
+        }
+        if (raw.end !== undefined && raw.end !== null) {
+            return Number(raw.end);
+        }
+        if (raw.durationMinutes !== undefined && raw.durationMinutes !== null) {
+            return start + Number(raw.durationMinutes);
+        }
+        if (raw.durationSlots !== undefined && raw.durationSlots !== null) {
+            return start + Number(raw.durationSlots) * SLOT_MINUTES;
+        }
+        if (raw.duration !== undefined && raw.duration !== null) {
+            return start + Number(raw.duration);
+        }
+        return NaN;
+    }
+
     function occurrence(raw) {
         if (!isObject(raw)) {
             return null;
         }
         var title = String(raw.title == null ? '' : raw.title).trim();
         var day = dayIndex(raw.day);
-        var startSlot = Math.round(Number(raw.startSlot));
-        var durationSlots = Math.round(Number(raw.durationSlots));
+        var startValue = startOf(raw);
+        var endValue = endOf(raw, startValue);
 
-        if (!title || day === -1 || !isFinite(startSlot) || !isFinite(durationSlots)) {
+        if (!title || day === -1 || !isFinite(startValue) || !isFinite(endValue)) {
             return null;
         }
-        if (startSlot < 0 || durationSlots <= 0) {
+        if (startValue < 0 || endValue <= startValue) {
             return null;
         }
 
-        var start = U.clamp(startSlot * SLOT_MINUTES, 0, U.MIN_PER_DAY - SLOT_MINUTES);
+        var start = U.clamp(Math.round(startValue), 0, U.MIN_PER_DAY - U.MIN_EVENT);
         return {
             id: typeof raw.id === 'string' && raw.id ? raw.id : null,
             title: title.slice(0, 120),
@@ -144,7 +187,7 @@
             theme: themeId(raw.theme, raw.color),
             day: day,
             start: start,
-            duration: U.clamp(durationSlots * SLOT_MINUTES, SLOT_MINUTES, U.MIN_PER_DAY - start)
+            duration: U.clamp(Math.round(endValue) - start, U.MIN_EVENT, U.MIN_PER_DAY - start)
         };
     }
 
@@ -173,8 +216,8 @@
                         theme: shared.theme,
                         color: shared.color,
                         day: Number(key),
-                        startSlot: Number(slot.start) / SLOT_MINUTES,
-                        durationSlots: Number(slot.duration) / SLOT_MINUTES
+                        startMinutes: Number(slot.start),
+                        endMinutes: Number(slot.start) + Number(slot.duration)
                     });
                     if (occ) {
                         out.push(occ);

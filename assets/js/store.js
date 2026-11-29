@@ -35,17 +35,26 @@
         return value && typeof value === 'object' && !Array.isArray(value);
     }
 
+    /* Minute precision: any start between 00:00 and 23:55, any length down to
+       Util.MIN_EVENT minutes, never past the end of the day. */
     function normalizeStart(value) {
-        return Util.clamp(Util.snap(Util.normaliseMinutes(value), 30), 0, Util.MIN_PER_DAY - 30);
+        return Util.clamp(Math.round(Util.normaliseMinutes(value)), 0, Util.MIN_PER_DAY - Util.MIN_EVENT);
     }
 
     function normalizeDuration(value, start) {
         var duration = Math.round(Number(value) || 60);
-        duration = Math.round(Util.clamp(duration, 30, Util.MIN_PER_DAY) / 30) * 30;
-        if (start + duration > Util.MIN_PER_DAY) {
-            duration = Math.max(30, Util.MIN_PER_DAY - start);
+        return Util.clamp(duration, Util.MIN_EVENT, Util.MIN_PER_DAY - Util.clamp(start, 0, Util.MIN_PER_DAY));
+    }
+
+    /** Legacy slot fields (startSlot / durationSlots) → minutes from midnight. */
+    function minutesFrom(entry, minuteKey, slotKey, fallback) {
+        if (entry[minuteKey] !== undefined && entry[minuteKey] !== null) {
+            return Number(entry[minuteKey]);
         }
-        return duration;
+        if (entry[slotKey] !== undefined && entry[slotKey] !== null) {
+            return Number(entry[slotKey]) * Util.SLOT_MINUTES;
+        }
+        return fallback;
     }
 
     /**
@@ -64,14 +73,33 @@
                 if (!(day >= 0 && day <= 6) || !isPlainObject(entry)) {
                     return;
                 }
-                var start = normalizeStart(entry.start);
-                times[day] = { start: start, duration: normalizeDuration(entry.duration, start) };
+                var start = normalizeStart(minutesFrom(entry, 'startMinutes', 'startSlot',
+                    entry.start !== undefined ? entry.start : 0));
+                var end = minutesFrom(entry, 'endMinutes', 'endSlot', null);
+                var duration;
+                if (end !== null) {
+                    duration = end - start;
+                } else if (entry.duration !== undefined) {
+                    duration = entry.duration;
+                } else if (entry.durationMinutes !== undefined) {
+                    duration = entry.durationMinutes;
+                } else if (entry.durationSlots !== undefined) {
+                    duration = Number(entry.durationSlots) * Util.SLOT_MINUTES;
+                } else {
+                    duration = 60;
+                }
+                times[day] = { start: start, duration: normalizeDuration(duration, start) };
             });
         }
 
         if (!Object.keys(times).length && Array.isArray(raw.days)) {
-            var start = normalizeStart(raw.start);
-            var duration = normalizeDuration(raw.duration, start);
+            var start = normalizeStart(minutesFrom(raw, 'startMinutes', 'startSlot',
+                raw.start !== undefined ? raw.start : 0));
+            var flatEnd = minutesFrom(raw, 'endMinutes', 'endSlot', null);
+            var duration = normalizeDuration(flatEnd !== null ? flatEnd - start
+                : raw.duration !== undefined ? raw.duration
+                    : raw.durationSlots !== undefined ? Number(raw.durationSlots) * Util.SLOT_MINUTES
+                        : 60, start);
             raw.days.forEach(function (day) {
                 var index = Math.round(Number(day));
                 if (index >= 0 && index <= 6) {

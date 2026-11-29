@@ -3,6 +3,9 @@
     'use strict';
 
     var MIN_PER_DAY = 1440;
+    /* events may start on any minute and run as short as this */
+    var MIN_EVENT = 5;
+    var SLOT_MINUTES = 30;
     var bus = new EventTarget();
 
     function pad2(n) {
@@ -89,8 +92,37 @@
     }
 
     function snap(minutes, step) {
-        var s = step || 30;
+        var s = step || SLOT_MINUTES;
         return Math.round(minutes / s) * s;
+    }
+
+    /** Floor / ceil to the 30-minute grid the timeline rows are drawn on. */
+    function floorSlot(minutes) {
+        return Math.floor(minutes / SLOT_MINUTES) * SLOT_MINUTES;
+    }
+
+    function ceilSlot(minutes) {
+        return Math.ceil(minutes / SLOT_MINUTES) * SLOT_MINUTES;
+    }
+
+    /** "HH:MM" for a <input type="time">; midnight reads as 00:00. */
+    function timeInputValue(minutes) {
+        var m = clamp(Math.round(Number(minutes) || 0), 0, MIN_PER_DAY) % MIN_PER_DAY;
+        return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
+    }
+
+    /** "10:50" → 650; "24:00" → 1440; anything else → null. */
+    function parseTimeInput(value) {
+        var match = /^(\d{1,2}):(\d{2})$/.exec(String(value == null ? '' : value).trim());
+        if (!match) {
+            return null;
+        }
+        var hours = Number(match[1]);
+        var mins = Number(match[2]);
+        if (hours > 24 || mins > 59) {
+            return null;
+        }
+        return hours * 60 + mins;
     }
 
     /* --------------------------------------------------------------- dom */
@@ -143,6 +175,8 @@
 
     global.SSUtil = {
         MIN_PER_DAY: MIN_PER_DAY,
+        MIN_EVENT: MIN_EVENT,
+        SLOT_MINUTES: SLOT_MINUTES,
         clamp: clamp,
         uid: uid,
         slugify: slugify,
@@ -153,6 +187,10 @@
         formatRange: formatRange,
         durationParts: durationParts,
         snap: snap,
+        floorSlot: floorSlot,
+        ceilSlot: ceilSlot,
+        timeInputValue: timeInputValue,
+        parseTimeInput: parseTimeInput,
         esc: esc,
         each: each,
         dayOrder: dayOrder,

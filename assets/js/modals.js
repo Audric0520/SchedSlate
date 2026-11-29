@@ -154,34 +154,21 @@
 
     /* ----------------------------------------------------------- time opts */
 
-    function timeLabel(minutes) {
-        if (minutes >= U.MIN_PER_DAY) {
-            return clock() === '12h' ? '12:00 AM' : '24:00';
-        }
-        return U.formatTime(minutes, clock());
+    /** Native time field value for a minute of the day (midnight → "00:00"). */
+    function timeValue(minutes) {
+        return U.timeInputValue(minutes);
     }
 
-    function timeOptions(minutesArray, selected) {
-        return minutesArray.map(function (minute) {
-            return '<option value="' + minute + '"' + (minute === selected ? ' selected' : '') + '>' +
-                U.esc(timeLabel(minute)) + '</option>';
-        }).join('');
-    }
-
-    function startValues() {
-        var out = [];
-        for (var m = 0; m < U.MIN_PER_DAY; m += 30) {
-            out.push(m);
+    /** Reads a time field back into minutes; midnight as an end means 24:00. */
+    function readTimeField(input, isEnd) {
+        var minutes = U.parseTimeInput(input.value);
+        if (minutes === null) {
+            return null;
         }
-        return out;
-    }
-
-    function endValues(start) {
-        var out = [];
-        for (var m = start + 30; m <= U.MIN_PER_DAY; m += 30) {
-            out.push(m);
+        if (isEnd && minutes === 0) {
+            return U.MIN_PER_DAY;
         }
-        return out;
+        return minutes;
     }
 
     /* ----------------------------------------------------------- task modal */
@@ -213,9 +200,9 @@
             day = U.todayIndex();
         }
         var start = options.start !== undefined ? options.start : DEFAULT_START;
-        start = U.clamp(U.snap(start, 30), 0, U.MIN_PER_DAY - 30);
+        start = U.clamp(Math.round(Number(start) || 0), 0, U.MIN_PER_DAY - U.MIN_EVENT);
         var duration = options.duration || DEFAULT_DURATION;
-        duration = U.clamp(U.snap(duration, 30), 30, U.MIN_PER_DAY - start);
+        duration = U.clamp(Math.round(Number(duration) || DEFAULT_DURATION), U.MIN_EVENT, U.MIN_PER_DAY - start);
 
         var times = {};
         times[day] = { start: start, duration: duration };
@@ -234,20 +221,20 @@
         return '<div class="day-time-row" data-day="' + day + '">' +
             '<span class="day-time-label">' + U.esc(I.dayName(day)) + '</span>' +
             '<div class="time-field">' + iconSvg('clock') +
-            '<select class="select" data-field="start" data-day="' + day + '" aria-label="' +
+            '<input class="time-input" type="time" step="60" data-field="start" data-day="' + day + '"' +
+            ' value="' + timeValue(slot.start) + '" aria-label="' +
             U.esc(I.t('startLabel') + ' · ' + I.dayName(day)) + '">' +
-            timeOptions(startValues(), slot.start) + '</select>' +
-            '<span class="select-chevron">' + iconSvg('chevron-down') + '</span>' +
             '</div>' +
             '<span class="time-sep" aria-hidden="true">–</span>' +
             '<div class="time-field">' + iconSvg('clock') +
-            '<select class="select" data-field="end" data-day="' + day + '" aria-label="' +
+            '<input class="time-input" type="time" step="60" data-field="end" data-day="' + day + '"' +
+            ' value="' + timeValue(end) + '" aria-label="' +
             U.esc(I.t('endLabel') + ' · ' + I.dayName(day)) + '">' +
-            timeOptions(endValues(slot.start), end) + '</select>' +
-            '<span class="select-chevron">' + iconSvg('chevron-down') + '</span>' +
             '</div>' +
             '<span class="day-time-duration" data-duration-for="' + day + '">' +
             U.esc(I.duration(slot.duration)) + '</span>' +
+            '<span class="day-time-range" data-range-for="' + day + '">' +
+            U.esc(U.formatRange(slot.start, end, clock())) + '</span>' +
             '<p class="error-text day-time-error" data-day-error="' + day + '" hidden></p>' +
             '</div>';
     }
@@ -323,12 +310,12 @@
             '<span class="field-label">' + U.esc(I.t('timesLabel')) + '</span>' +
             '<div class="day-times" data-day-times>' + dayTimesMarkup(draft) + '</div>' +
             '<div class="quick-durations" role="group" aria-label="' + U.esc(I.t('quickPick')) + '">' +
-            [30, 60, 90, 120].map(function (minutes) {
+            [30, 45, 60, 90].map(function (minutes) {
                 return '<button type="button" class="chip-btn" data-duration="' + minutes + '">' +
                     U.esc(I.duration(minutes)) + '</button>';
             }).join('') +
             '</div>' +
-            '<p class="field-hint">' + U.esc(I.t('quickPickHint')) + '</p>' +
+            '<p class="field-hint">' + U.esc(I.t('quickPickHint')) + ' ' + U.esc(I.t('timeHint')) + '</p>' +
             '</div>' +
 
             '<div class="field">' +
@@ -435,7 +422,7 @@
         function setQuickDuration(minutes) {
             sortedDays(draft.times).forEach(function (day) {
                 var slot = draft.times[day];
-                var duration = U.clamp(minutes, 30, U.MIN_PER_DAY - slot.start);
+                var duration = U.clamp(minutes, U.MIN_EVENT, U.MIN_PER_DAY - slot.start);
                 draft.times[day] = { start: slot.start, duration: duration };
             });
             refreshRows();
@@ -501,41 +488,79 @@
             }
         });
 
-        dayTimesBox.addEventListener('change', function (event) {
-            var select = event.target.closest('select[data-field]');
-            if (!select) {
+        /* Minute precision: the two <input type="time"> fields hold the truth,
+           the row keeps a formatted echo so 12h/24h always reads the same. */
+        function syncRow(day) {
+            var row = dayTimesBox.querySelector('.day-time-row[data-day="' + day + '"]');
+            var slot = draft.times[day];
+            if (!row || !slot) {
                 return;
             }
-            var day = Number(select.getAttribute('data-day'));
+            var end = Math.min(slot.start + slot.duration, U.MIN_PER_DAY);
+            var durationNode = row.querySelector('[data-duration-for]');
+            if (durationNode) {
+                durationNode.textContent = I.duration(slot.duration);
+            }
+            var rangeNode = row.querySelector('[data-range-for]');
+            if (rangeNode) {
+                rangeNode.textContent = U.formatRange(slot.start, end, clock());
+            }
+            var startInput = row.querySelector('[data-field="start"]');
+            var endInput = row.querySelector('[data-field="end"]');
+            if (startInput && document.activeElement !== startInput) {
+                startInput.value = timeValue(slot.start);
+            }
+            if (endInput && document.activeElement !== endInput) {
+                endInput.value = timeValue(end);
+            }
+            refreshSubtitle();
+        }
+
+        function showRowError(row, message) {
+            if (!row) {
+                return;
+            }
+            var errorNode = row.querySelector('[data-day-error]');
+            if (!errorNode) {
+                return;
+            }
+            errorNode.textContent = message;
+            errorNode.hidden = !message;
+        }
+
+        dayTimesBox.addEventListener('change', function (event) {
+            var input = event.target.closest('input[data-field]');
+            if (!input) {
+                return;
+            }
+            var day = Number(input.getAttribute('data-day'));
             var slot = draft.times[day];
             if (!slot) {
                 return;
             }
-            var row = select.closest('.day-time-row');
-            var errorNode = row.querySelector('[data-day-error]');
+            var row = input.closest('.day-time-row');
+            var isEnd = input.getAttribute('data-field') === 'end';
+            var minutes = readTimeField(input, isEnd);
 
-            if (select.getAttribute('data-field') === 'start') {
-                var start = Number(select.value);
-                var end = U.clamp(start + slot.duration, start + 30, U.MIN_PER_DAY);
-                draft.times[day] = { start: start, duration: end - start };
-                var endSelect = row.querySelector('select[data-field="end"]');
-                endSelect.innerHTML = timeOptions(endValues(start), end);
+            if (minutes === null) {
+                showRowError(row, I.t('errEnd'));
+                input.value = timeValue(isEnd ? slot.start + slot.duration : slot.start);
+                return;
+            }
+
+            if (!isEnd) {
+                var end = Math.min(minutes + Math.max(slot.duration, U.MIN_EVENT), U.MIN_PER_DAY);
+                draft.times[day] = { start: minutes, duration: end - minutes };
+            } else if (minutes - slot.start < U.MIN_EVENT) {
+                showRowError(row, I.t('errEnd'));
+                input.value = timeValue(slot.start + slot.duration);
+                return;
             } else {
-                var endValue = Number(select.value);
-                if (endValue <= slot.start) {
-                    errorNode.textContent = I.t('errEnd');
-                    errorNode.hidden = false;
-                    return;
-                }
-                draft.times[day] = { start: slot.start, duration: endValue - slot.start };
+                draft.times[day] = { start: slot.start, duration: minutes - slot.start };
             }
 
-            errorNode.hidden = true;
-            var durationNode = row.querySelector('[data-duration-for]');
-            if (durationNode) {
-                durationNode.textContent = I.duration(draft.times[day].duration);
-            }
-            refreshSubtitle();
+            showRowError(row, '');
+            syncRow(day);
         });
 
         form.addEventListener('submit', function (event) {
@@ -565,7 +590,7 @@
                 var slot = draft.times[day];
                 var row = dayTimesBox.querySelector('.day-time-row[data-day="' + day + '"]');
                 var errorNode = row ? row.querySelector('[data-day-error]') : null;
-                var invalid = slot.duration < 30 || slot.start + slot.duration > U.MIN_PER_DAY;
+                var invalid = slot.duration < U.MIN_EVENT || slot.start + slot.duration > U.MIN_PER_DAY;
                 if (invalid) {
                     valid = false;
                     if (errorNode) {
