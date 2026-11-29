@@ -831,6 +831,20 @@ svg.icon {
     --t-ring: #38bdf8;
 }
 
+/* tactical HUD: matte gunmetal surface, amber telemetry accent, steel trim */
+[data-theme="call-of-duty-mobile"] {
+    --t-surface: #141918;
+    --t-surface-hover: #1b2422;
+    --t-border: #475569;
+    --t-accent-1: #f97316;
+    --t-accent-2: #475569;
+    --t-accent-3: #fb923c;
+    --t-title: #fdba74;
+    --t-text: #f1f5f9;
+    --t-meta: #cbd5e1;
+    --t-ring: #fb923c;
+}
+
 /* shared tri-colour accent bar (cards + theme previews) */
 .accent-bar {
     position: absolute;
@@ -1270,12 +1284,13 @@ body.no-scroll {
 }
 
 .theme-choice-name {
+    min-width: 0;
     font-size: 12px;
     font-weight: 600;
+    line-height: 1.25;
     color: var(--t-title, var(--text));
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    /* two-word names wrap instead of truncating ("Call of Duty Mobile") */
+    overflow-wrap: anywhere;
 }
 
 .theme-dots {
