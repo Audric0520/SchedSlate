@@ -66,7 +66,7 @@ Blocks are styled by theme alone — there is no colour picker and no icon picke
 
 ### Theme inspirations
 
-Instead of picking a raw colour, each event wears one of seven curated dark-mode themes. The selector
+Instead of picking a raw colour, each event wears one of eight curated dark-mode themes. The selector
 shows a miniature card preview (surface, accent bar and title tone) plus the palette dots, and the
 chosen theme is applied to every occurrence on the grid.
 
@@ -79,8 +79,9 @@ chosen theme is applied to every occurrence on the grid.
 | **Call of Duty Mobile** | `#141918` matte gunmetal | tactical amber bar `#F97316` / `#FB923C`, steel `#475569` trim | `#FDBA74` amber title, `#F1F5F9` HUD-white body |
 | **Kamen Rider W** | `#0D1B17` obsidian charcoal | Cyclone emerald bar `#10B981` / `#4ADE80` with Joker violet `#7C3AED`, slate trim | `#6EE7B7` mint-emerald title, `#F8FAFC` body |
 | **One Piece** | `#0F1D33` Grand Line navy | Straw Hat crimson bar `#EF4444`, treasure-gold `#FBBF24` trim | `#FDE047` straw-gold title, `#F0F9FF` body |
+| **Kamen Rider OOO TaJaDor Combo** | `#240B12` phoenix garnet | Taka/Kujaku/Condor bar: scarlet `#DC2626` · gold `#FBBF24` · flame `#F43F5E`, gold trim | `#FCD34D` phoenix-gold title, `#FFF1F2` ivory body |
 
-Mobile Legends is the default for new events. All seven themes keep title, time and note text at high
+Mobile Legends is the default for new events. All eight themes keep title, time and note text at high
 contrast on their surfaces, and the accent stripe is built from solid colour segments — no gradients.
 The CycloneJoker half-and-half idea is expressed as a flat charcoal card with emerald and violet
 accents rather than a split gradient, so every theme stays a single solid surface.
@@ -152,9 +153,9 @@ you can re-import or edit by hand:
 
 - One entry per weekday occurrence, so a recurring event appears once per day but keeps a shared `id`.
 - Slots are 30-minute units: `startSlot: 18` is 09:00 and `durationSlots: 3` is 90 minutes.
-- `day` is a lowercase weekday name (`sunday` … `saturday`); `theme` is one of the seven Theme
+- `day` is a lowercase weekday name (`sunday` … `saturday`); `theme` is one of the eight Theme
   Inspirations (`kamen-rider-ooo`, `wednesday`, `gengar`, `mobile-legends`, `call-of-duty-mobile`,
-  `kamen-rider-w`, `one-piece`).
+  `kamen-rider-w`, `one-piece`, `kamen-rider-ooo-tajador`).
   The app has no event icons, so `icon` is always `null` and ignored on import.
 - The file is named after your schedule title: *Fall Semester* → `fall-semester.json`, falling back to
   `schedule.json`.

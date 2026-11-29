@@ -11,7 +11,8 @@
         { id: 'mobile-legends', name: 'Mobile Legends' },
         { id: 'call-of-duty-mobile', name: 'Call of Duty Mobile' },
         { id: 'kamen-rider-w', name: 'Kamen Rider W' },
-        { id: 'one-piece', name: 'One Piece' }
+        { id: 'one-piece', name: 'One Piece' },
+        { id: 'kamen-rider-ooo-tajador', name: 'Kamen Rider OOO TaJaDor Combo' }
     ];
 
     var DEFAULT_THEME = 'mobile-legends';
