@@ -12,10 +12,16 @@
         { id: 'call-of-duty-mobile', name: 'Call of Duty Mobile' },
         { id: 'kamen-rider-w', name: 'Kamen Rider W' },
         { id: 'one-piece', name: 'One Piece' },
-        { id: 'kamen-rider-ooo-tajador', name: 'Kamen Rider OOO TaJaDor Combo' }
+        { id: 'kamen-rider-ooo-tajador', name: 'Kamen Rider OOO TaJaDor Eternity', bands: 4 }
     ];
 
     var DEFAULT_THEME = 'mobile-legends';
+
+    /* Older and newer backups name the evolved form explicitly; both spellings
+     * resolve to the one stored id so saved slates keep their look. */
+    var ALIASES = {
+        'kamen-rider-ooo-tajador-eternity': 'kamen-rider-ooo-tajador'
+    };
 
     /* Events saved before themes existed carry one of the old flat colours.
      * Map each to the closest curated theme instead of losing the distinction. */
@@ -38,12 +44,24 @@
         byId[theme.id] = theme;
     });
 
+    /** Canonical stored id for a theme, resolving aliases. Empty when unknown. */
+    function canonical(id) {
+        if (typeof id !== 'string') {
+            return '';
+        }
+        var key = id.trim().toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(ALIASES, key)) {
+            key = ALIASES[key];
+        }
+        return Object.prototype.hasOwnProperty.call(byId, key) ? key : '';
+    }
+
     function has(id) {
-        return typeof id === 'string' && Object.prototype.hasOwnProperty.call(byId, id);
+        return canonical(id) !== '';
     }
 
     function get(id) {
-        return has(id) ? byId[id] : byId[DEFAULT_THEME];
+        return byId[canonical(id)] || byId[DEFAULT_THEME];
     }
 
     function fromLegacyColor(color) {
@@ -57,6 +75,8 @@
         }),
         defaultTheme: DEFAULT_THEME,
         has: has,
+        canonical: canonical,
+        aliases: ALIASES,
         get: get,
         fromLegacyColor: fromLegacyColor
     };

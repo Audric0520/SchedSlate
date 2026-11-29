@@ -118,13 +118,23 @@
             ' data-theme="' + U.esc(theme.id) + '"' +
             ' style="' + style + '" title="' + U.esc(task.title + ' · ' + range) + '"' +
             ' aria-label="' + U.esc(label) + '">' +
-            '<span class="task-accent accent-bar" aria-hidden="true"><i></i><i></i><i></i></span>' +
+            accentBar(theme) +
             '<span class="task-text">' +
             '<span class="task-title">' + U.esc(task.title) + '</span>' +
             '<span class="task-time">' + U.esc(range) + '</span>' +
             (showNote ? '<span class="task-note">' + U.esc(task.note) + '</span>' : '') +
             '</span>' +
             '</button>';
+    }
+
+    /** Tri-colour (or wider) striped accent bar; themes may declare more bands. */
+    function accentBar(theme) {
+        var count = (theme && theme.bands) || 3;
+        var bands = '';
+        for (var i = 0; i < count; i += 1) {
+            bands += '<i></i>';
+        }
+        return '<span class="task-accent accent-bar" aria-hidden="true">' + bands + '</span>';
     }
 
     /** Solid 1px rules for every increment, heavier on the hour. */

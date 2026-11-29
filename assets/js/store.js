@@ -101,7 +101,7 @@
             title: title,
             note: String(raw.note == null ? '' : raw.note).trim().slice(0, 400),
             times: times,
-            theme: global.SSThemes.has(raw.theme) ? raw.theme : global.SSThemes.fromLegacyColor(raw.color),
+            theme: global.SSThemes.canonical(raw.theme) || global.SSThemes.fromLegacyColor(raw.color),
             createdAt: Number(raw.createdAt) || Date.now()
         };
     }

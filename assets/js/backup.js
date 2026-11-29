@@ -36,8 +36,9 @@
     }
 
     function themeId(value, colorHint) {
-        if (global.SSThemes.has(value)) {
-            return value;
+        var id = global.SSThemes.canonical(value);
+        if (id) {
+            return id;
         }
         return global.SSThemes.fromLegacyColor(colorHint);
     }
