@@ -8,7 +8,8 @@
         { id: 'kamen-rider-ooo', name: 'Kamen Rider OOO' },
         { id: 'wednesday', name: 'Wednesday' },
         { id: 'gengar', name: 'Gengar' },
-        { id: 'mobile-legends', name: 'Mobile Legends' }
+        { id: 'mobile-legends', name: 'Mobile Legends' },
+        { id: 'call-of-duty-mobile', name: 'Call of Duty Mobile' }
     ];
 
     var DEFAULT_THEME = 'mobile-legends';
@@ -24,7 +25,9 @@
         '#fb923c': 'kamen-rider-ooo',
         '#fb7185': 'gengar',
         '#c084fc': 'gengar',
-        '#94a3b8': 'wednesday'
+        '#94a3b8': 'wednesday',
+        // the tactical amber is the new theme's signature; it never appeared in the old palette
+        '#f97316': 'call-of-duty-mobile'
     };
 
     var byId = {};
