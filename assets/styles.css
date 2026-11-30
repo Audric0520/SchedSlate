@@ -888,6 +888,20 @@ svg.icon {
     --t-ring: #facc15;
 }
 
+/* Volleyball: indoor court navy, championship gold, court-blue and line-white */
+[data-theme="volleyball"] {
+    --t-surface: #0e1b30;
+    --t-surface-hover: #12233c;
+    --t-border: #3b82f6;
+    --t-accent-1: #facc15;
+    --t-accent-2: #3b82f6;
+    --t-accent-3: #f8fafc;
+    --t-title: #fde047;
+    --t-text: #f8fafc;
+    --t-meta: #bfdbfe;
+    --t-ring: #facc15;
+}
+
 /* shared tri-colour accent bar (cards + theme previews) */
 .accent-bar {
     position: absolute;

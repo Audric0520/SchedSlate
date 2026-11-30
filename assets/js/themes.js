@@ -12,7 +12,8 @@
         { id: 'call-of-duty-mobile', name: 'Call of Duty Mobile' },
         { id: 'kamen-rider-w', name: 'Kamen Rider W' },
         { id: 'one-piece', name: 'One Piece' },
-        { id: 'kamen-rider-ooo-tajador', name: 'Kamen Rider OOO TaJaDor Eternity', bands: 4 }
+        { id: 'kamen-rider-ooo-tajador', name: 'Kamen Rider OOO TaJaDor Eternity', bands: 4 },
+        { id: 'volleyball', name: 'Volleyball' }
     ];
 
     var DEFAULT_THEME = 'mobile-legends';
