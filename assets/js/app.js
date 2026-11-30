@@ -58,7 +58,6 @@
         if (dom.title && dom.title.textContent !== title) {
             dom.title.textContent = title;
         }
-        document.title = title + ' · SchedSlate';
     }
 
     function renderHint() {
