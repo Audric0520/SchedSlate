@@ -1,9 +1,13 @@
-/* SchedSlate — application state + localStorage persistence */
+/* SchedSlate — application state (in-memory, ephemeral by design) */
 (function (global) {
     'use strict';
 
     var Util = global.SSUtil;
+    /* Ephemeral session mode: state lives in memory only and is never written
+       to browser storage. The legacy key is kept solely so boot can wipe
+       schedules saved by older, persistent builds. */
     var STORAGE_KEY = 'schedslate.state.v1';
+    var LEGACY_PREFIX = 'schedslate';
     var VERSION = 1;
 
     var DEFAULT_SETTINGS = {
@@ -27,7 +31,6 @@
 
     var state = defaultState();
     var listeners = [];
-    var saveTimer = null;
 
     /* ---------------------------------------------------------- sanitising */
 
@@ -163,74 +166,55 @@
         return settings;
     }
 
-    /* ------------------------------------------------------------ persistence */
+    /* --------------------------------------------------- legacy storage purge */
 
-    function readStorage() {
-        try {
-            var raw = global.localStorage.getItem(STORAGE_KEY);
-            if (!raw) {
-                return null;
+    /* Older builds persisted the whole slate. Wipe those keys on boot so a
+       shared browser never keeps a previous user's schedule around. Only keys
+       belonging to this app are touched; unrelated storage is left alone. */
+    function removeLegacyKeys(area) {
+        var keys = [];
+        var i;
+        var key;
+
+        for (i = 0; i < area.length; i += 1) {
+            key = area.key(i);
+            if (key) {
+                keys.push(key);
             }
-            var parsed = JSON.parse(raw);
-            if (!isPlainObject(parsed)) {
-                return null;
+        }
+
+        keys.forEach(function (name) {
+            var lower = name.toLowerCase();
+            if (name === STORAGE_KEY || lower.indexOf(LEGACY_PREFIX) === 0) {
+                try {
+                    area.removeItem(name);
+                } catch (error) {
+                    /* ignore storage that refuses writes */
+                }
             }
-            return parsed;
-        } catch (error) {
-            return null;
-        }
+        });
     }
 
-    function hydrate(raw) {
-        var next = defaultState();
-        if (!isPlainObject(raw)) {
-            return next;
-        }
-        if (typeof raw.title === 'string' && raw.title.trim()) {
-            next.title = raw.title.trim().slice(0, 80);
-        }
-        if (Array.isArray(raw.tasks)) {
-            next.tasks = raw.tasks.map(sanitizeTask).filter(Boolean).slice(0, 800);
-        }
-        next.settings = sanitizeSettings(raw.settings);
-        return next;
-    }
-
-    function persist() {
+    function purgeLegacyStorage() {
         try {
-            global.localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                version: VERSION,
-                title: state.title,
-                tasks: state.tasks,
-                settings: state.settings
-            }));
+            if (global.localStorage) {
+                removeLegacyKeys(global.localStorage);
+            }
         } catch (error) {
-            /* storage might be blocked or full — the app keeps working in memory */
+            /* storage can be unavailable (blocked, opaque origin, …) */
         }
-    }
-
-    function scheduleSave() {
-        if (saveTimer) {
-            global.clearTimeout(saveTimer);
+        try {
+            if (global.sessionStorage) {
+                removeLegacyKeys(global.sessionStorage);
+            }
+        } catch (error) {
+            /* storage can be unavailable (blocked, opaque origin, …) */
         }
-        saveTimer = global.setTimeout(function () {
-            saveTimer = null;
-            persist();
-        }, 120);
-    }
-
-    function flush() {
-        if (saveTimer) {
-            global.clearTimeout(saveTimer);
-            saveTimer = null;
-        }
-        persist();
     }
 
     /* --------------------------------------------------------------- events */
 
     function emit(reason) {
-        scheduleSave();
         listeners.forEach(function (fn) {
             try {
                 fn(state, reason || 'update');
@@ -246,8 +230,10 @@
 
     /* ------------------------------------------------------------------ api */
 
+    /* Every visit starts from the same clean slate. Nothing is restored. */
     function load() {
-        state = hydrate(readStorage());
+        purgeLegacyStorage();
+        state = defaultState();
         if (state.settings.language) {
             global.SSI18n.setLang(state.settings.language);
         }
@@ -394,6 +380,7 @@
         state = defaultState();
         state.settings.language = language;
         global.SSI18n.setLang(language);
+        state.title = global.SSI18n.t('defaultTitle');
         emit('reset');
     }
 
@@ -417,8 +404,8 @@
 
     /**
      * Replaces the whole slate (used by JSON import). Title, settings and tasks
-     * all pass through the same sanitisers as stored data, then the new state is
-     * emitted and written to localStorage immediately.
+     * all pass through the same sanitisers as any other input, then the new
+     * state is emitted. Nothing is written to browser storage.
      */
     function replaceSchedule(payload) {
         var raw = isPlainObject(payload) ? payload : {};
@@ -436,7 +423,6 @@
         state = next;
         global.SSI18n.setLang(state.settings.language);
         emit('import');
-        flush();
         return state;
     }
 
@@ -449,32 +435,8 @@
         };
     }
 
-    /* keep multiple tabs in sync */
-    global.addEventListener('storage', function (event) {
-        if (event.key !== STORAGE_KEY || !event.newValue) {
-            return;
-        }
-        try {
-            state = hydrate(JSON.parse(event.newValue));
-            global.SSI18n.setLang(state.settings.language);
-            listeners.forEach(function (fn) {
-                fn(state, 'external');
-            });
-            Util.bus.emit('state', { reason: 'external' });
-        } catch (error) {
-            /* ignore malformed payloads from other tabs */
-        }
-    });
-
-    global.addEventListener('pagehide', flush);
-    global.addEventListener('beforeunload', flush);
-    if (document) {
-        document.addEventListener('visibilitychange', function () {
-            if (document.visibilityState === 'hidden') {
-                flush();
-            }
-        });
-    }
+    /* No storage listeners, no pagehide flush, no cross-tab sync: the session
+       is deliberately self-contained and disappears on reload. */
 
     global.SSStore = {
         STORAGE_KEY: STORAGE_KEY,
@@ -483,7 +445,7 @@
             return state;
         },
         load: load,
-        flush: flush,
+        purgeLegacyStorage: purgeLegacyStorage,
         subscribe: subscribe,
         getTask: getTask,
         themeOf: themeOf,
