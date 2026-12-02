@@ -415,7 +415,8 @@ svg.icon {
     color: var(--muted);
 }
 
-.btn-import {
+.btn-import,
+.btn-clear {
     gap: 7px;
 }
 
@@ -2012,7 +2013,8 @@ kbd {
 
     /* keep the toolbar to compact icon controls on phones */
     .btn-save,
-    .btn-import {
+    .btn-import,
+    .btn-clear {
         width: 37px;
         height: 37px;
         padding: 0;
@@ -2020,7 +2022,8 @@ kbd {
 
     .btn-save .save-label,
     .btn-save .save-caret,
-    .btn-import .import-label {
+    .btn-import .import-label,
+    .btn-clear .clear-label {
         display: none;
     }
 

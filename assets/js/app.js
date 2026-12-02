@@ -148,6 +148,17 @@
             Modals.openSettings();
         });
 
+        var clearButton = document.getElementById('btn-clear');
+        if (clearButton) {
+            clearButton.addEventListener('click', function () {
+                if (!global.confirm(I.t('confirmClear'))) {
+                    return;
+                }
+                S.reset();
+                Modals.toast(I.t('toastCleared'));
+            });
+        }
+
         document.getElementById('btn-sample').addEventListener('click', function () {
             S.seedSample();
             Modals.toast(I.t('toastSample'));
