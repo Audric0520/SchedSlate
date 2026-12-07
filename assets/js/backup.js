@@ -85,8 +85,7 @@
                 settings: {
                     view: 'weekly',
                     showWeekends: state.settings.showWeekend !== false,
-                    timeFormat: state.settings.clock === '12h' ? '12h' : '24h',
-                    language: state.settings.language === 'de' ? 'de' : 'en'
+                    timeFormat: state.settings.clock === '12h' ? '12h' : '24h'
                 },
                 events: events
             }
@@ -276,9 +275,6 @@
         }
         if (typeof raw.showWeekend === 'boolean') {
             out.showWeekend = raw.showWeekend;
-        }
-        if (raw.language === 'en' || raw.language === 'de') {
-            out.language = raw.language;
         }
         return out;
     }

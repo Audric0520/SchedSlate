@@ -16,8 +16,7 @@
         weekStart: 1,
         increment: 30,
         compact: false,
-        minHours: 14,
-        language: 'en'
+        minHours: 14
     };
 
     function defaultState() {
@@ -160,9 +159,6 @@
         if (raw.minHours !== undefined) {
             settings.minHours = Util.clamp(Math.round(Number(raw.minHours) || 14), 4, 24);
         }
-        if (raw.language === 'en' || raw.language === 'de') {
-            settings.language = raw.language;
-        }
         return settings;
     }
 
@@ -234,9 +230,6 @@
     function load() {
         purgeLegacyStorage();
         state = defaultState();
-        if (state.settings.language) {
-            global.SSI18n.setLang(state.settings.language);
-        }
         return state;
     }
 
@@ -352,9 +345,6 @@
 
     function setSettings(patch) {
         state.settings = sanitizeSettings(Object.assign({}, state.settings, patch));
-        if (patch && patch.language) {
-            global.SSI18n.setLang(state.settings.language);
-        }
         emit('settings');
         return state.settings;
     }
@@ -376,11 +366,7 @@
     }
 
     function reset() {
-        var language = state.settings.language;
         state = defaultState();
-        state.settings.language = language;
-        global.SSI18n.setLang(language);
-        state.title = global.SSI18n.t('defaultTitle');
         emit('reset');
     }
 
@@ -421,7 +407,6 @@
         }
 
         state = next;
-        global.SSI18n.setLang(state.settings.language);
         emit('import');
         return state;
     }

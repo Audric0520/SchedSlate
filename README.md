@@ -21,6 +21,12 @@ python3 -m http.server 8000
 
 Deploying to GitHub Pages only requires publishing the repository root.
 
+To run the English-only and legacy-backup regression tests with Node.js:
+
+```bash
+node --test tests/english-only.test.js
+```
+
 ---
 
 ## What you can do
@@ -146,7 +152,7 @@ you can re-import or edit by hand:
   "exportedAt": "2026-11-28T14:00:00.000Z",
   "schedule": {
     "title": "Fall Semester",
-    "settings": { "view": "weekly", "showWeekends": true, "timeFormat": "24h", "language": "en" },
+    "settings": { "view": "weekly", "showWeekends": true, "timeFormat": "24h" },
     "events": [
       {
         "id": "ev_a",
@@ -191,8 +197,9 @@ again.
 - Optional fields are filled in: an unknown or missing `theme` falls back to the closest Theme
   Inspiration (legacy flat `color` values are mapped too), a missing `note` becomes empty, and `day`
   accepts full names, three-letter names or `0`–`6`.
-- Grid settings in the payload are applied (`timeFormat` → clock, `showWeekends` → weekend toggle,
-  `language` → UI language); anything absent keeps your current preferences.
+- Grid settings in the payload are applied (`timeFormat` → clock,
+  `showWeekends` → weekend toggle); anything absent keeps your current preferences. Legacy
+  language settings are ignored; user-provided titles, notes, and event text are preserved.
 - A toast confirms *Schedule imported successfully*, or reports *Invalid schedule JSON file* without
   touching the current schedule. The file input is reset afterwards, so the same file can be picked
   again.
@@ -206,7 +213,6 @@ The **Settings** drawer (gear icon) re-renders the schedule instantly:
 - **Time increment** — ruler density of 15, 30 or 60 minutes. Blocks always snap to 30-minute slots.
 - **Minimize schedule height** — compact rows for a denser overview.
 - **Min schedule height (hours)** — how many hours are visible before the grid scrolls.
-- **Language** — English or Deutsch, applied to every label and time.
 - **Reset schedule** — clears all blocks and restores defaults.
 - **Clear** (toolbar) — asks for confirmation, then wipes the schedule back to a blank slate.
 
@@ -276,7 +282,7 @@ assets/styles.css        design tokens, dark theme, grid, modal, drawer, respons
 assets/fonts/            Inter variable (latin subset), self-hosted
 assets/js/icons.js       interface icons (Lucide geometry + inline SVG helper)
 assets/js/utils.js       time/colour math, escaping, event bus
-assets/js/i18n.js        en + de dictionaries, date/time formatting
+assets/js/i18n.js        English UI copy, date/time formatting
 assets/js/store.js       in-memory state, validation, legacy-storage purge, sample data
 assets/js/grid.js        weekly timeline rendering and pointer gestures
 assets/js/modals.js      task modal, settings drawer, toasts
