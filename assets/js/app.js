@@ -9,8 +9,6 @@
     var Modals = global.SSModals;
 
     var dom = {};
-    var lastLang = null;
-    var DEFAULT_TITLES = ['My Schedule', 'Mein Zeitplan'];
 
     function hydrateIcons(root) {
         U.each('[data-icon]', root || document).forEach(function (node) {
@@ -147,6 +145,17 @@
         document.getElementById('btn-settings').addEventListener('click', function () {
             Modals.openSettings();
         });
+
+        var clearButton = document.getElementById('btn-clear');
+        if (clearButton) {
+            clearButton.addEventListener('click', function () {
+                if (!global.confirm(I.t('confirmClear'))) {
+                    return;
+                }
+                S.reset();
+                Modals.toast(I.t('toastCleared'));
+            });
+        }
 
         document.getElementById('btn-sample').addEventListener('click', function () {
             S.seedSample();
@@ -318,16 +327,6 @@
         I.apply(document);
         hydrateIcons();
 
-        if (lastLang && lastLang !== state.settings.language &&
-            DEFAULT_TITLES.indexOf(state.title) !== -1) {
-            var nextDefault = I.t('defaultTitle');
-            if (nextDefault && nextDefault !== state.title) {
-                S.setTitle(nextDefault);
-                return;
-            }
-        }
-        lastLang = state.settings.language;
-
         renderAll();
     }
 
@@ -339,7 +338,6 @@
         dom.emptyHint = document.getElementById('empty-hint');
 
         S.load();
-        lastLang = S.state.settings.language;
         I.apply(document);
         hydrateIcons();
 
@@ -373,7 +371,6 @@
             }
         });
 
-        /* cross-tab sync is handled by the store, which notifies every subscriber */
     }
 
     if (document.readyState === 'loading') {

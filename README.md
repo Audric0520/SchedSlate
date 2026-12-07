@@ -1,7 +1,9 @@
 # SchedSlate
 
-A dark-mode weekly schedule maker for time-blocking. Click a cell, block out the time, pick a colour —
-everything is saved in your browser. No account, no backend, no build step.
+A dark-mode weekly schedule maker for time-blocking. Click a cell, block out the time, pick a colour.
+Every visit starts from a fresh, blank slate — nothing is kept in the browser, so a shared device never
+holds your schedule. Export a JSON backup when you want to keep it, and import it again later. No
+account, no backend, no build step. The interface is available in English only.
 
 ![SchedSlate](SchedSlate%20Favicon.png)
 
@@ -18,6 +20,12 @@ python3 -m http.server 8000
 ```
 
 Deploying to GitHub Pages only requires publishing the repository root.
+
+To run the English-only and legacy-backup regression tests with Node.js:
+
+```bash
+node --test tests/english-only.test.js
+```
 
 ---
 
@@ -144,7 +152,7 @@ you can re-import or edit by hand:
   "exportedAt": "2026-11-28T14:00:00.000Z",
   "schedule": {
     "title": "Fall Semester",
-    "settings": { "view": "weekly", "showWeekends": true, "timeFormat": "24h", "language": "en" },
+    "settings": { "view": "weekly", "showWeekends": true, "timeFormat": "24h" },
     "events": [
       {
         "id": "ev_a",
@@ -175,8 +183,9 @@ you can re-import or edit by hand:
 
 #### Import JSON
 
-**Import** opens a file picker (`.json, application/json`) and replaces the current slate with the
-file's contents, writing to `localStorage` immediately.
+**Import** opens a file picker (`.json, application/json`) and replaces the current in-memory slate
+with the file's contents. The imported schedule lives only in the open tab — refresh and it is gone
+again.
 
 - The payload is parsed inside `try/catch`, and the import only goes ahead when it contains a
   `schedule` object with an `events` array. For backwards compatibility a bare `{ "events": [...] }`
@@ -188,8 +197,9 @@ file's contents, writing to `localStorage` immediately.
 - Optional fields are filled in: an unknown or missing `theme` falls back to the closest Theme
   Inspiration (legacy flat `color` values are mapped too), a missing `note` becomes empty, and `day`
   accepts full names, three-letter names or `0`–`6`.
-- Grid settings in the payload are applied (`timeFormat` → clock, `showWeekends` → weekend toggle,
-  `language` → UI language); anything absent keeps your current preferences.
+- Grid settings in the payload are applied (`timeFormat` → clock,
+  `showWeekends` → weekend toggle); anything absent keeps your current preferences. Legacy
+  language settings are ignored; user-provided titles, notes, and event text are preserved.
 - A toast confirms *Schedule imported successfully*, or reports *Invalid schedule JSON file* without
   touching the current schedule. The file input is reset afterwards, so the same file can be picked
   again.
@@ -203,10 +213,21 @@ The **Settings** drawer (gear icon) re-renders the schedule instantly:
 - **Time increment** — ruler density of 15, 30 or 60 minutes. Blocks always snap to 30-minute slots.
 - **Minimize schedule height** — compact rows for a denser overview.
 - **Min schedule height (hours)** — how many hours are visible before the grid scrolls.
-- **Language** — English or Deutsch, applied to every label and time.
 - **Reset schedule** — clears all blocks and restores defaults.
+- **Clear** (toolbar) — asks for confirmation, then wipes the schedule back to a blank slate.
 
-### Persistence and data model
+### Ephemeral sessions and data model
+SchedSlate deliberately keeps **no browser persistence**. Every page load starts with the default
+title, an empty grid and the default settings (24-hour clock, weekends shown, Monday week start). On
+boot the app also deletes any keys left in `localStorage` or `sessionStorage` by older, persistent
+builds (`schedslate.state.v1` and its siblings), so a shared browser is wiped clean immediately. There
+is no auto-save, no cross-tab sync and no flush on page hide — closing or refreshing the tab discards
+the session.
+
+While the tab is open everything lives in memory: creating, editing, deleting, importing and the
+**Clear** button in the toolbar all update that in-memory state instantly. To keep a schedule, use
+**Save as JSON**; to resume it later, use **Import**. Those files are the only durable copy.
+
 An event stores one slot per weekday:
 
 ```js
@@ -259,10 +280,10 @@ Wednesday, blue/teal → Mobile Legends). Unknown or missing themes fall back to
 index.html               semantic shell: toolbar, title, grid mount, layers
 assets/styles.css        design tokens, dark theme, grid, modal, drawer, responsive rules
 assets/fonts/            Inter variable (latin subset), self-hosted
-assets/js/icons.js       the 14 interface icons (Lucide geometry + inline SVG helper)
+assets/js/icons.js       interface icons (Lucide geometry + inline SVG helper)
 assets/js/utils.js       time/colour math, escaping, event bus
-assets/js/i18n.js        en + de dictionaries, date/time formatting
-assets/js/store.js       state, validation, localStorage, sample data
+assets/js/i18n.js        English UI copy, date/time formatting
+assets/js/store.js       in-memory state, validation, legacy-storage purge, sample data
 assets/js/grid.js        weekly timeline rendering and pointer gestures
 assets/js/modals.js      task modal, settings drawer, toasts
 assets/js/export.js      isolated #export-root build, PNG capture and download

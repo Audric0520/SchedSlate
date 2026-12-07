@@ -715,14 +715,6 @@
             '</div>' +
 
             '<div class="setting">' +
-            '<span class="setting-label">' + U.esc(I.t('languageTitle')) + '</span>' +
-            pillGroup('language', [
-                { value: 'en', label: I.t('langEn') },
-                { value: 'de', label: I.t('langDe') }
-            ], settings.language) +
-            '</div>' +
-
-            '<div class="setting">' +
             '<span class="setting-label">' + U.esc(I.t('resetTitle')) + '</span>' +
             '<button type="button" class="btn btn-danger btn-sm" data-reset style="align-self:flex-start">' +
             iconSvg('rotate-ccw') + '<span>' + U.esc(I.t('resetBtn')) + '</span></button>' +
@@ -795,15 +787,9 @@
                 patch.increment = Number(raw);
             } else if (setting === 'compact') {
                 patch.compact = raw === 'true';
-            } else if (setting === 'language') {
-                patch.language = raw;
             }
 
             S.setSettings(patch);
-            if (patch.language) {
-                openSettings();
-                return;
-            }
             rerender();
         });
 
