@@ -3,7 +3,7 @@
 A dark-mode weekly schedule maker for time-blocking. Click a cell, block out the time, pick a colour.
 Every visit starts from a fresh, blank slate — nothing is kept in the browser, so a shared device never
 holds your schedule. Export a JSON backup when you want to keep it, and import it again later. No
-account, no backend, no build step. The interface is available in English only.
+account, no backend, no build step.
 
 ![SchedSlate](SchedSlate%20Favicon.png)
 
