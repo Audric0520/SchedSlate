@@ -223,6 +223,8 @@
             }
             if (item.getAttribute('data-save') === 'png') {
                 global.SSExport.save();
+            } else if (item.getAttribute('data-save') === 'pdf') {
+                global.SSExport.savePdf();
             } else if (item.getAttribute('data-save') === 'json') {
                 global.SSBackup.download();
             }

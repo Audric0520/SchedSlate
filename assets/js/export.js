@@ -1,4 +1,4 @@
-/* SchedSlate — save the current schedule as a high-resolution PNG.
+/* SchedSlate — save the current schedule as a high-resolution PNG or PDF.
  *
  *  The capture never touches the app window: a dedicated #export-root container
  *  (schedule header + timetable only) is rendered into an off-screen stage, the
@@ -28,6 +28,8 @@
     var BUFFER_MINUTES = 30;
     var DAY_MINUTES = 1440;
     var FALLBACK_RANGE = { start: 7 * 60, end: 15 * 60 };
+    var PDF_FALLBACK_RANGE = { start: 8 * 60, end: 18 * 60 };
+    var PDF_MARGIN_MM = 8;
 
     /* Nothing matching these ever belongs in the saved image. The container is
        already built from the grid alone; this filter is a second safety net. */
@@ -75,7 +77,7 @@
      * to latest end plus one slot, clamped to the day. Empty slates fall back to
      * a daytime window instead of exporting all 24 hours.
      */
-    function activeRange() {
+    function activeRange(format) {
         var days = visibleDays();
         var minStart = null;
         var maxEnd = null;
@@ -100,7 +102,8 @@
         });
 
         if (minStart === null || maxEnd === null) {
-            return { start: FALLBACK_RANGE.start, end: FALLBACK_RANGE.end, empty: true };
+            var fallback = format === 'pdf' ? PDF_FALLBACK_RANGE : FALLBACK_RANGE;
+            return { start: fallback.start, end: fallback.end, empty: true };
         }
 
         /* snap outward to the 30-minute rows first, then add the visual buffer,
@@ -261,13 +264,13 @@
     }
 
     /** Dedicated container: schedule header + the active time window only. */
-    function buildExportRoot() {
+    function buildExportRoot(format) {
         var grid = document.getElementById('grid-root');
         if (!grid) {
             return null;
         }
 
-        var range = activeRange();
+        var range = activeRange(format);
         var ppm = pxPerMinute();
 
         var root = document.createElement('div');
@@ -345,17 +348,15 @@
         };
     }
 
-    /**
-     * Renders the isolated canvas. Resolves with { blob } (preferred) or
-     * { dataUrl }, and always tears the off-screen stage down again.
-     */
-    function render() {
+    /** Renders the isolated schedule and always tears down the off-screen stage.
+     * PDF receives the high-DPI canvas; PNG receives a blob or data URL. */
+    function render(format) {
         var lib = global.htmlToImage;
         if (!lib) {
             return Promise.reject(new Error('html-to-image is not loaded'));
         }
 
-        var root = buildExportRoot();
+        var root = buildExportRoot(format);
         if (!root) {
             return Promise.reject(new Error('grid is not mounted'));
         }
@@ -380,6 +381,11 @@
             .then(function () {
                 /* the canvas can reflow once webfonts land, so measure again */
                 options.height = canvasHeight(root);
+                if (format === 'pdf') {
+                    return lib.toCanvas(root, options).then(function (canvas) {
+                        return { canvas: canvas };
+                    });
+                }
                 return lib.toBlob(root, options).then(function (blob) {
                     if (blob) {
                         return { blob: blob };
@@ -456,24 +462,83 @@
         });
     }
 
+    /** Place the high-resolution capture on one A4 landscape page, centered. */
+    function pdfFromCanvas(canvas) {
+        if (!canvas || !canvas.width || !canvas.height) {
+            throw new Error('The schedule capture is empty');
+        }
+        var pdf = new global.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        var pageWidth = pdf.internal.pageSize.getWidth();
+        var pageHeight = pdf.internal.pageSize.getHeight();
+        var scale = Math.min((pageWidth - 2 * PDF_MARGIN_MM) / canvas.width,
+            (pageHeight - 2 * PDF_MARGIN_MM) / canvas.height);
+        var width = canvas.width * scale;
+        var height = canvas.height * scale;
+        /* jsPDF rounds numeric RGB channels; strings retain the exact slate color. */
+        pdf.setFillColor('0.0588235294', '0.0901960784', '0.1647058824');
+        pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+        pdf.addImage(canvas, 'PNG', (pageWidth - width) / 2, (pageHeight - height) / 2, width, height);
+        return pdf;
+    }
+
+    function savePdf() {
+        if (running) {
+            return Promise.resolve(null);
+        }
+        if (!global.htmlToImage || !global.jspdf || !global.jspdf.jsPDF) {
+            toast(t('savePdfFailed'));
+            return Promise.resolve(null);
+        }
+        var name = U.slugify(scheduleTitle(), 'schedule') + '.pdf';
+        running = true;
+        setBusy(true);
+        return Promise.resolve().then(function () {
+            return render('pdf');
+        }).then(function (result) {
+            var pdf = pdfFromCanvas(result.canvas);
+            U.download(URL.createObjectURL(pdf.output('blob')), name, true);
+            toast(t('savedPdf'));
+            return pdf;
+        }).catch(function (error) {
+            if (global.console && global.console.warn) {
+                global.console.warn('[SchedSlate] PDF export failed', error);
+            }
+            toast(t('savePdfFailed'));
+            return null;
+        }).then(function (result) {
+            running = false;
+            setBusy(false);
+            return result;
+        });
+    }
+
+    function disableItem(format) {
+        var item = document.querySelector('[data-save="' + format + '"]');
+        if (item) {
+            item.disabled = true;
+            item.classList.add('is-unavailable');
+        }
+    }
+
     function init() {
         if (!global.htmlToImage) {
-            var item = document.querySelector('[data-save="png"]');
-            if (item) {
-                item.disabled = true;
-                item.classList.add('is-unavailable');
-            }
+            disableItem('png');
+        }
+        if (!global.htmlToImage || !global.jspdf || !global.jspdf.jsPDF) {
+            disableItem('pdf');
         }
     }
 
     global.SSExport = {
         init: init,
         save: save,
+        savePdf: savePdf,
         fileName: fileName,
         isBusy: function () {
             return running;
         },
         /* internals exposed for the jsdom suite */
+        _pdfFromCanvas: pdfFromCanvas,
         _buildRoot: buildExportRoot,
         _render: render,
         _range: activeRange,
