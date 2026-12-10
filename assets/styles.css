@@ -285,7 +285,7 @@ svg.icon {
     color: #ffc2cc;
 }
 
-/* save / export as PNG */
+/* save / export */
 .btn-save {
     background: var(--accent-soft);
     border-color: var(--accent-line);
@@ -329,7 +329,7 @@ svg.icon {
     }
 }
 
-/* save menu (PNG / JSON) + import */
+/* save menu (PNG / PDF / JSON) + import */
 .save-wrap {
     position: relative;
     display: inline-flex;
@@ -1734,7 +1734,7 @@ input[type="range"]::-moz-range-thumb {
     color: var(--muted-2);
 }
 
-/* --------------------------------------------------- export canvas (PNG) */
+/* --------------------------------------------------- export canvas */
 /* Nothing in this block renders on screen: the canvas is mounted in an
    off-screen stage for the duration of the capture and removed right after. */
 .export-stage {

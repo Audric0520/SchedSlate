@@ -1,6 +1,6 @@
 # Third-party notices
 
-SchedSlate bundles three third-party assets so that the app works fully offline.
+SchedSlate bundles third-party assets so that the app works fully offline.
 
 ## Lucide Icons
 
@@ -19,6 +19,14 @@ Copyright (c) 2026 Lucide Icons and Contributors.
 - License: MIT — full text in [`licenses/html-to-image-MIT.txt`](licenses/html-to-image-MIT.txt)
 
 Copyright (c) 2017-2025 W.Y.
+
+## jsPDF
+
+- Source: https://github.com/parallax/jsPDF (package `jspdf` v4.2.1)
+- Used in: `assets/vendor/jspdf.umd.min.js` (unmodified UMD bundle) — creates PDF documents locally
+- License: MIT — full text in [`licenses/jsPDF-MIT.txt`](licenses/jsPDF-MIT.txt)
+
+Copyright (c) 2010-2025 James Hall and 2015-2025 yWorks GmbH.
 
 ## Inter typeface
 

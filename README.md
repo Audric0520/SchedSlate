@@ -3,7 +3,7 @@
 A dark-mode weekly schedule maker for time-blocking. Click a cell, block out the time, pick a colour.
 Every visit starts from a fresh, blank slate — nothing is kept in the browser, so a shared device never
 holds your schedule. Export a JSON backup when you want to keep it, and import it again later. No
-account, no backend, no build step.
+account, no backend, no build step. The interface is available in English only.
 
 ![SchedSlate](SchedSlate%20Favicon.png)
 
@@ -21,10 +21,10 @@ python3 -m http.server 8000
 
 Deploying to GitHub Pages only requires publishing the repository root.
 
-To run the English-only and legacy-backup regression tests with Node.js:
+To run the regression tests with Node.js:
 
 ```bash
-node --test tests/english-only.test.js
+node --test tests/*.test.js
 ```
 
 ---
@@ -107,8 +107,8 @@ and the palette dots all follow that count.
 
 ### Save, export and import
 
-The **Save** button opens a small menu with the two export formats, and **Import** reads a `.json`
-backup from your device. PNG is the only image format; JSON is the only data format.
+The **Save** button offers PNG, PDF and JSON exports, and **Import** reads a `.json` backup from your
+own device. All exports are generated locally; JSON is the format for restoring an editable schedule.
 
 #### Save as PNG
 
@@ -140,6 +140,17 @@ backup from your device. PNG is the only image format; JSON is the only data for
   as the fallback for empty or non-latin titles.
 - While the image renders the button shows a spinner and *Rendering…*; a toast confirms
   *Schedule saved as PNG* (or reports a failure without breaking the app).
+
+#### Save as PDF
+
+- Uses the same isolated title and grid capture, theme rendering, 2× pixel ratio, and active-event
+  crop as PNG. A blank PDF uses **08:00 – 18:00**; the PNG blank window remains **07:00 – 15:00**.
+- The capture is proportionally centered on a single landscape A4 page with 8 mm minimum margins and
+  a `#0F172A` background. Very tall schedules are scaled down to fit without clipping.
+- The file uses the schedule title (for example, `my-schedule.pdf`), or `schedule.pdf` as a fallback.
+  The Save button shows a spinner while rendering, then displays a success or failure toast.
+- `html-to-image` and the locally bundled jsPDF generate the document entirely in the browser; no
+  schedule data is uploaded. PDF is a printable image, not an editable schedule backup.
 
 #### Save as JSON
 
@@ -226,7 +237,8 @@ the session.
 
 While the tab is open everything lives in memory: creating, editing, deleting, importing and the
 **Clear** button in the toolbar all update that in-memory state instantly. To keep a schedule, use
-**Save as JSON**; to resume it later, use **Import**. Those files are the only durable copy.
+**Save as JSON**; to resume it later, use **Import**. PNG and PDF provide separate printable copies,
+but cannot be imported as editable schedules.
 
 An event stores one slot per weekday:
 
@@ -286,15 +298,15 @@ assets/js/i18n.js        English UI copy, date/time formatting
 assets/js/store.js       in-memory state, validation, legacy-storage purge, sample data
 assets/js/grid.js        weekly timeline rendering and pointer gestures
 assets/js/modals.js      task modal, settings drawer, toasts
-assets/js/export.js      isolated #export-root build, PNG capture and download
+assets/js/export.js      isolated #export-root build, PNG and PDF capture and download
 assets/js/backup.js      versioned JSON export, import parsing, validation and grouping
 assets/js/app.js         bootstrap, toolbar, title editing, shortcuts
-assets/vendor/           html-to-image 1.11.13 (MIT) for the PNG capture
-licenses/                ISC (Lucide), OFL (Inter) and MIT (html-to-image) texts
+assets/vendor/           html-to-image 1.11.13 and jsPDF 4.2.1 (MIT) for exports
+licenses/                ISC (Lucide), OFL (Inter) and MIT (html-to-image, jsPDF) texts
 ```
 
-No frameworks, no bundler, no runtime network calls: every asset — including the html-to-image bundle
-used for PNG export — is local, so the app works offline and loads instantly.
+No frameworks, no bundler, no runtime network calls: every asset — including the export libraries —
+is local, so the app works offline.
 
 ---
 
@@ -306,8 +318,8 @@ used for PNG export — is local, so the app works offline and loads instantly.
   close and close on `Esc` or backdrop click.
 - Visible focus rings, labelled icon-only buttons, live-region toasts, `prefers-reduced-motion` support
   and a skip link.
-- The Save button is labelled *Save as PNG* for screen readers, exposes `aria-busy` while the image
-  renders, and its spinner animation is disabled for reduced-motion users.
+- The Save menu is labelled for screen readers, exposes `aria-busy` while PNG or PDF renders, and its
+  spinner animation is disabled for reduced-motion users.
 - `color-scheme: dark` plus native `<select>` controls keep form UI consistent in dark mode.
 
 ---
